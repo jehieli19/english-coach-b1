@@ -154,6 +154,7 @@ header h1{font-size:clamp(26px,4vw,40px)}
 <button class="tab" data-tab="conversation">🗣️ Conversación</button>
 <button class="tab" data-tab="verbs">🔤 Verbos</button>
 <button class="tab" data-tab="materials">📚 Biblioteca de guías</button>
+<button class="tab" data-tab="settings">⚙️ Voz y configuración</button>
 </nav><details class="more-topics"><summary>Más materiales: gramática, vocabulario y temas específicos</summary><div class="more-buttons">
 <button class="tab" data-tab="temario">Todos los temas</button><button class="tab" data-tab="presentcourse">Present Simple / Continuous</button>
 <button class="tab" data-tab="vocabulary">Vocabulario</button><button class="tab" data-tab="grammar">Gramática</button><button class="tab" data-tab="masterguide">Guía completa</button>
@@ -169,6 +170,7 @@ header h1{font-size:clamp(26px,4vw,40px)}
 <article class="home-tile"><div class="tile-icon">🎤</div><h3>Tarjetas de Speaking</h3><p>Situaciones aleatorias, micrófono, preguntas, transcripción y correcciones gramaticales.</p><button data-navigate="speakingmock">Sacar tarjeta →</button></article>
 <article class="home-tile"><div class="tile-icon">🗣️</div><h3>Conversación en inglés</h3><p>Practica con preguntas por tema y recibe observaciones sobre errores detectables.</p><button data-navigate="conversation">Iniciar conversación →</button></article>
 <article class="home-tile"><div class="tile-icon">🔤</div><h3>Verbos y pronunciación</h3><p>Forma base, pasado, participio y pronunciación inglesa en tu navegador.</p><button data-navigate="verbs">Estudiar verbos →</button></article>
+<article class="home-tile"><div class="tile-icon">🔊</div><h3>Configurar pronunciación inglesa</h3><p>Selecciona una voz inglesa de tu teléfono, comprueba el audio y ajusta la velocidad.</p><button data-navigate="settings">Elegir voz inglesa →</button></article>
 <article class="home-tile"><div class="tile-icon">📖</div><h3>Biblioteca de guías</h3><p>Abre el material de compras y las 85 tarjetas de experiencias en modo lectura completa.</p><button data-navigate="materials">Ver las guías →</button></article>
 </div><div class="home-note"><b>Orden recomendado:</b> primero curso y verbos → después ejercicios → examen escrito → Speaking con tarjetas. Las correcciones sin IA conectada se basan en reglas y no detectan todos los errores.</div></section>
 
@@ -176,10 +178,10 @@ header h1{font-size:clamp(26px,4vw,40px)}
 <div class="card" style="max-width:1000px;margin-inline:auto">
 <h2>🧠 Profesor de inglés con IA — Correcciones completas</h2>
 <p>Importa tu respuesta del simulacro oral o escribe cualquier frase. La IA revisará <b>cada error, su explicación en español y una respuesta mejorada para B1</b>. La evaluación se realiza sobre el texto reconocido por el micrófono.</p>
-<div class="status">🔒 La clave de OpenAI se guarda exclusivamente en tu backend de Railway. <b>No la pegues aquí ni en GitHub.</b> El texto enviado se procesará mediante la API configurada.</div>
-<label for="aiBackendUrl">Dirección HTTPS de tu backend de Railway</label>
+<div class="status">🔒 La clave de OpenAI se guarda exclusivamente en tu backend de Render. <b>No la pegues aquí ni en GitHub.</b> El texto enviado se procesará mediante la API configurada.</div>
+<label for="aiBackendUrl">Dirección HTTPS de tu backend de Render</label>
 <input id="aiBackendUrl" type="url" placeholder="https://tu-backend.up.railway.app" autocomplete="url">
-<label for="aiAccessCode">Código de acceso privado (si lo configuraste en Railway)</label>
+<label for="aiAccessCode">Código de acceso privado (si lo configuraste en Render)</label>
 <input id="aiAccessCode" type="password" placeholder="Tu código privado" autocomplete="off">
 <div class="actions"><button id="aiSaveSettings" type="button">Guardar dirección en este navegador</button><button id="aiCheckServer" type="button">Comprobar conexión</button></div>
 <div id="aiConnectionStatus" class="status" aria-live="polite">Primero configura Railway. La página aún no está conectada a ninguna IA.</div>
@@ -258,7 +260,7 @@ header h1{font-size:clamp(26px,4vw,40px)}
 <h3>8. Examen — Present Simple vs. Present Continuous</h3><p>Escoge la respuesta correcta. Obtendrás calificación, corrección y explicación de cada pregunta.</p><div id="b1PresentQuiz"></div><div class="actions"><button class="primary" type="button" id="b1Grade">📝 Calificar examen</button><button type="button" id="b1Retry">🔁 Intentar otra vez</button></div><div id="b1QuizResult" aria-live="polite"></div>
 <h3>9. Consejos para tu speaking</h3><p>Usa este orden: <b>greeting → routine → current activity → reason → follow-up question → farewell.</b> Practica: <b>I usually...</b> / <b>Today I'm...</b> / <b>Because...</b> / <b>What about you?</b>. Para hablar 2–3 minutos, ambos participantes deben hacer preguntas, ampliar respuestas y reaccionar.</p><p>Más ejemplos de preguntas: <b>Do you study every day? Are you studying now? What does your brother do? What is your family doing today? Why are you learning English?</b></p>
 </div></section>
-<section class="section" id="verbs"><div class="grid"><div><div class="card"><h2>🔁 Practica verbos — Base / Past / Participle</h2><p class="hint">El mismo tipo de práctica que necesitas para Past Simple y Present Perfect. Escribe las dos formas y escucha cómo se pronuncian.</p>
+<section class="section" id="verbs"><div class="grid"><div><div class="card"><h2>🔁 Practica verbos — Base / Past / Participle</h2><div class="actions" style="margin:10px 0 16px"><button type="button" data-navigate="settings" class="primary">⚙️ Elegir voz inglesa y probar sonido</button></div><p class="hint">El mismo tipo de práctica que necesitas para Past Simple y Present Perfect. Escribe las dos formas y escucha cómo se pronuncian.</p>
 <div class="wordcard" id="verbDisplay" style="cursor:default"><small>BASE FORM</small><strong id="baseVerb">go</strong><p id="meaningVerb">ir</p></div>
 <label for="pastAnswer">Past Simple</label><input id="pastAnswer" autocomplete="off" placeholder="Ejemplo: went"/><label for="participleAnswer">Past Participle</label><input id="participleAnswer" autocomplete="off" placeholder="Ejemplo: gone"/>
 <div class="actions" style="margin:14px 0"><button id="checkVerb" class="primary">✅ Comprobar</button><button id="nextVerb">🎲 Otro verbo</button><button id="hearVerb">🔊 Escuchar las tres formas</button><button id="sayVerb">🎙️ Decir verbo en voz alta</button></div><div id="verbResult"></div><div class="hint">Si presionas «Decir verbo en voz alta», pronuncia las tres formas separadas, por ejemplo: <b>go, went, gone</b>. La transcripción de voz no equivale a una evaluación fonética real.</div></div></div>
