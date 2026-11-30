@@ -149,6 +149,7 @@ header h1{font-size:clamp(26px,4vw,40px)}
 <button class="tab active" data-tab="home">🏠 Inicio</button>
 <button class="tab" data-tab="academy">📘 Curso completo</button>
 <button class="tab" data-tab="authentic-exam">📝 Exámenes tipo maestro</button>
+<button class="tab" data-tab="ai-coach">🧠 Corrección con IA</button>
 <button class="tab" data-tab="speakingmock">🎤 Simulacro oral</button>
 <button class="tab" data-tab="conversation">🗣️ Conversación</button>
 <button class="tab" data-tab="verbs">🔤 Verbos</button>
@@ -170,6 +171,31 @@ header h1{font-size:clamp(26px,4vw,40px)}
 <article class="home-tile"><div class="tile-icon">🔤</div><h3>Verbos y pronunciación</h3><p>Forma base, pasado, participio y pronunciación inglesa en tu navegador.</p><button data-navigate="verbs">Estudiar verbos →</button></article>
 <article class="home-tile"><div class="tile-icon">📖</div><h3>Biblioteca de guías</h3><p>Abre el material de compras y las 85 tarjetas de experiencias en modo lectura completa.</p><button data-navigate="materials">Ver las guías →</button></article>
 </div><div class="home-note"><b>Orden recomendado:</b> primero curso y verbos → después ejercicios → examen escrito → Speaking con tarjetas. Las correcciones sin IA conectada se basan en reglas y no detectan todos los errores.</div></section>
+
+<section class="section" id="ai-coach">
+<div class="card" style="max-width:1000px;margin-inline:auto">
+<h2>🧠 Profesor de inglés con IA — Correcciones completas</h2>
+<p>Importa tu respuesta del simulacro oral o escribe cualquier frase. La IA revisará <b>cada error, su explicación en español y una respuesta mejorada para B1</b>. La evaluación se realiza sobre el texto reconocido por el micrófono.</p>
+<div class="status">🔒 La clave de OpenAI se guarda exclusivamente en tu backend de Railway. <b>No la pegues aquí ni en GitHub.</b> El texto enviado se procesará mediante la API configurada.</div>
+<label for="aiBackendUrl">Dirección HTTPS de tu backend de Railway</label>
+<input id="aiBackendUrl" type="url" placeholder="https://tu-backend.up.railway.app" autocomplete="url">
+<label for="aiAccessCode">Código de acceso privado (si lo configuraste en Railway)</label>
+<input id="aiAccessCode" type="password" placeholder="Tu código privado" autocomplete="off">
+<div class="actions"><button id="aiSaveSettings" type="button">Guardar dirección en este navegador</button><button id="aiCheckServer" type="button">Comprobar conexión</button></div>
+<div id="aiConnectionStatus" class="status" aria-live="polite">Primero configura Railway. La página aún no está conectada a ninguna IA.</div>
+<div class="split">
+<div><label for="aiTopic">Tema</label><input id="aiTopic" value="Speaking B1" placeholder="Present Perfect, vacaciones, compras..."></div>
+<div><label for="aiLevel">Nivel</label><select id="aiLevel"><option value="fácil">Fácil</option><option value="medio" selected>Medio</option><option value="difícil">Difícil</option></select></div>
+</div>
+<label for="aiQuestion">Pregunta de la tarjeta o del profesor</label>
+<textarea id="aiQuestion" rows="2" placeholder="Have you ever visited a zoo?"></textarea>
+<label for="aiAnswer">Lo que dijiste en inglés</label>
+<textarea id="aiAnswer" rows="4" placeholder="I have when is raining in the park..."></textarea>
+<div class="actions"><button class="primary" id="aiImportMock" type="button">📋 Importar del simulacro oral</button><button class="primary" id="aiCorrect" type="button">🧑‍🏫 Corregir y explicarme TODO</button><button id="aiRepeat" type="button">🔊 Escuchar versión corregida</button></div>
+<div id="aiFeedback" aria-live="polite" style="margin-top:18px"></div>
+</div>
+</section>
+
 <section class="section" id="speakingmock">
 <div class="card"><h2>🎤 Simulacro de Speaking B1 — tarjetas sorpresa y corrección</h2>
 <p>Como en la evaluación de clase: recibe una tarjeta al azar, prepara una conversación de 2–3 minutos, contesta, pregunta a tu compañero y termina con una despedida. También puedes practicar respuestas de 45–90 segundos. Incluye temas cotidianos, experiencias, viajes, compras y narraciones.</p>
@@ -876,6 +902,33 @@ close.addEventListener('click',closeGuide);window.addEventListener('keydown',e=>
 document.querySelectorAll('.guide-open').forEach(b=>b.addEventListener('click',()=>openGuide(b.dataset.guide)));
 function navigate(where){const btn=document.querySelector('.tab[data-tab="'+where+'"]');if(btn){btn.click();window.scrollTo({top:0,behavior:'smooth'});}}
 document.querySelectorAll('[data-navigate]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.navigate)));
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let correctedAudio='';
+const normalizeBase = url => url.trim().replace(/\/+$/, '');
+const getBase = () => normalizeBase(el('aiBackendUrl').value);
+function status(text, error=false){el('aiConnectionStatus').textContent=text;el('aiConnectionStatus').style.borderLeftColor=error?'#ff8b98':'#58d0a6';}
+try{el('aiBackendUrl').value=localStorage.getItem('englishB1Backend')||'';}catch{}
+el('aiSaveSettings').addEventListener('click',()=>{const url=getBase();if(!/^https:\/\/[\w.-]+(?::\d+)?$/.test(url)){status('Escribe una dirección HTTPS válida (sin /api/correct).',true);return;}try{localStorage.setItem('englishB1Backend',url);}catch{}status('Dirección guardada en este navegador.');});
+el('aiCheckServer').addEventListener('click',async()=>{if(!getBase().startsWith('https://'))return status('Primero escribe el enlace HTTPS de Railway.',true);status('Comprobando conexión...');try{const r=await fetch(getBase()+'/api/health');const data=await r.json();if(!r.ok)throw Error('Respuesta '+r.status);status(data.aiConfigured?'✅ Backend conectado y clave de API configurada.':'⚠️ Backend conectado, pero falta OPENAI_API_KEY en Railway.',!data.aiConfigured);}catch(e){status('No se pudo conectar. Revisa la URL de Railway, despliegue y CORS. '+e.message,true);}});
+el('aiImportMock').addEventListener('click',()=>{el('aiAnswer').value=el('smResponse')?.value||'';el('aiQuestion').value=el('smQuestion')?.textContent?.trim()||'';el('aiTopic').value=el('smTitle')?.textContent?.trim()||'Speaking B1';status(el('aiAnswer').value?'Respuesta importada. Ahora presiona Corregir.':'Primero responde una tarjeta en Simulacro oral.',!el('aiAnswer').value);});
+el('aiCorrect').addEventListener('click',async()=>{
+ const answer=el('aiAnswer').value.trim(); if(answer.length<2)return status('Primero habla en el simulacro o escribe una respuesta.',true);
+ const base=getBase();if(!base.startsWith('https://'))return status('Primero configura la dirección HTTPS del backend.',true);
+ const btn=el('aiCorrect');btn.disabled=true;btn.textContent='⏳ Corrigiendo...';el('aiFeedback').textContent='La IA está revisando tu respuesta...';
+ try{const response=await fetch(base+'/api/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer,question:el('aiQuestion').value,topic:el('aiTopic').value,level:el('aiLevel').value,accessCode:el('aiAccessCode').value})});const data=await response.json();if(!response.ok)throw Error(data.error||'Error HTTP '+response.status);
+ correctedAudio=data.corrected||'';
+ el('aiFeedback').innerHTML=`<div class="card" style="border-color:#5877b9"><h3>🧑‍🏫 Tu corrección detallada</h3><p><b>Evaluación:</b> ${esc(data.summary)}</p><p><b>Qué parece que quisiste decir:</b> ${esc(data.intent)}</p><div class="status"><b>✅ Versión corregida:</b><p>${esc(data.corrected)}</p></div><div class="status"><b>✨ Versión más natural para B1:</b><p>${esc(data.improved)}</p></div><h3>❌ Errores y por qué están mal</h3>${data.errors?.length?data.errors.map((e,i)=>`<div class="question"><b>${i+1}. ${esc(e.original)}</b><p><b>Corrección:</b> ${esc(e.correction)}</p><p><b>¿Por qué?</b> ${esc(e.why)}</p></div>`).join(''):'<p>No se detectaron errores específicos. Revisa las recomendaciones generales.</p>'}<h3>📚 Consejos para mejorar</h3><ul>${(data.tips||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p><b>Pregunta siguiente:</b> ${esc(data.nextQuestion)}</p><p class="hint">${esc(data.confidenceNote)}</p></div>`;
+ }catch(error){el('aiFeedback').innerHTML='<div class="status">❌ '+esc(error.message)+'</div>';}finally{btn.disabled=false;btn.textContent='🧑‍🏫 Corregir y explicarme TODO';}
+});
+el('aiRepeat').addEventListener('click',()=>{if(!correctedAudio)return status('Primero solicita una corrección.',true);if(typeof window.b1Speak==='function')window.b1Speak(correctedAudio);else if('speechSynthesis' in window){const utterance=new SpeechSynthesisUtterance(correctedAudio);utterance.lang='en-US';window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);}});
+const mock=document.getElementById('speakingmock');if(mock){const btn=document.createElement('button');btn.className='primary';btn.type='button';btn.textContent='🧠 Corregir con IA (explicación completa)';btn.style.margin='12px';btn.addEventListener('click',()=>{document.querySelector('[data-tab="ai-coach"]')?.click();el('aiImportMock').click();});const target=document.getElementById('smCheck');if(target)target.after(btn);}
 })();
 </script>
 </body></html>
